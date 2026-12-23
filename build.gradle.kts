@@ -88,7 +88,8 @@ intellijPlatformTesting.runIde.register("ideTest") {
         systemProperty("changelist.test.project", fixture.get().asFile.absolutePath)
         systemProperty("idea.is.internal", "false")
         systemProperty("ide.experimental.ui.onboarding", "false")
-        // The first-run data sharing dialog blocks project startup on a fresh CI runner.
+        // Suppress both first-run dialogs in the isolated UI test IDE.
+        systemProperty("jb.privacy.policy.text", "<!--999.999-->")
         systemProperty("jb.consents.confirmation.enabled", "false")
         timeout = Duration.ofMinutes(5)
         val result = fixture.get().asFile.parentFile.resolve("passed")

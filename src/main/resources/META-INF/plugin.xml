@@ -1,0 +1,50 @@
+<idea-plugin>
+    <id>com.github.shuryak.changelistbehavior</id>
+    <name>Changelist Behavior</name>
+    <vendor>shuryak</vendor>
+    <description><![CDATA[
+        Follow the active editor file in the Commit tree and jump to declarations
+        in local diffs. Both options are available under <b>Changelist Behavior</b>
+        in the Commit tool window and can be enabled independently for each project.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lang</depends>
+    <depends>com.intellij.modules.vcs</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <diff.DiffExtension implementation="com.github.shuryak.changelistbehavior.DiffReadyListener"/>
+        <gotoDeclarationHandler implementation="com.github.shuryak.changelistbehavior.DiffDeclarationHandler" order="last"/>
+        <postStartupActivity implementation="com.github.shuryak.changelistbehavior.UsagePopupActivity"/>
+    </extensions>
+
+    <actions>
+        <group id="ChangelistBehavior.Group" text="Changelist Behavior" popup="true"
+               class="com.github.shuryak.changelistbehavior.BehaviorGroup">
+            <add-to-group group-id="CommitView.GearActions" anchor="after" relative-to-action="Git.Stage.Configure"/>
+            <add-to-group group-id="LocalChangesView.GearActions" anchor="first"/>
+            <action id="ChangelistBehavior.SelectOpenedFile"
+                    class="com.github.shuryak.changelistbehavior.SelectOpenedFileAction"
+                    text="Always Select Opened File"
+                    description="Reveal the active editor or diff file in the Commit tree when present"/>
+            <action id="ChangelistBehavior.PreferDiff"
+                    class="com.github.shuryak.changelistbehavior.PreferDiffAction"
+                    text="Go to Declaration in Diff for Changed Files"
+                    description="Go to the declaration in its local changes diff when available"/>
+        </group>
+    </actions>
+
+    <applicationListeners>
+        <listener topic="com.intellij.openapi.actionSystem.ex.AnActionListener"
+                  class="com.github.shuryak.changelistbehavior.NavigationListener"/>
+    </applicationListeners>
+
+    <projectListeners>
+        <listener topic="com.intellij.openapi.vcs.changes.ChangeListListener"
+                  class="com.github.shuryak.changelistbehavior.ChangelistMenuListener"/>
+        <listener topic="com.intellij.openapi.fileEditor.FileEditorManagerListener"
+                  class="com.github.shuryak.changelistbehavior.ChangelistListener"/>
+        <listener topic="com.intellij.openapi.wm.ex.ToolWindowManagerListener"
+                  class="com.github.shuryak.changelistbehavior.ChangelistListener"/>
+    </projectListeners>
+</idea-plugin>

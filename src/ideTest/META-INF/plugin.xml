@@ -1,0 +1,12 @@
+<idea-plugin>
+    <id>com.github.shuryak.changelistbehavior.tests</id>
+    <name>Changelist Behavior IDE Tests</name>
+    <vendor>shuryak</vendor>
+    <version>1</version>
+    <depends>com.github.shuryak.changelistbehavior</depends>
+    <depends>com.intellij.modules.lang</depends>
+    <depends>com.intellij.modules.vcs</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="com.github.shuryak.changelistbehavior.ide.IdeSuite"/>
+    </extensions>
+</idea-plugin>

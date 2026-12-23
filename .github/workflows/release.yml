@@ -1,0 +1,110 @@
+name: Release
+run-name: release-${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 0.0.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ inputs.version }}
+      TAG: release-${{ inputs.version }}
+    steps:
+      - name: Validate branch and version
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Select the main branch to publish a release."
+            exit 1
+          fi
+          if [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Enter a version in X.Y.Z format, for example 0.0.1."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check that the tag is available
+        run: |
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            echo "::error::Tag $TAG already exists."
+            exit 1
+          fi
+
+      - name: Update the plugin version
+        shell: python
+        run: |
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          properties = Path("gradle.properties")
+          text = properties.read_text()
+          prop = re.compile(r"^version=(.+)$", re.MULTILINE)
+          current = prop.search(text).group(1)
+          if tuple(map(int, version.split("."))) < tuple(map(int, current.split("."))):
+              raise SystemExit(f"Version {version} is older than {current}")
+          properties.write_text(prop.sub(f"version={version}", text))
+
+      - name: Generate release notes from commit subjects
+        shell: bash
+        run: |
+          # Find the nearest release on main, ignoring tags on merged branches.
+          previous=$(git log --first-parent --format='%H %D' --decorate=full \
+            --decorate-refs='refs/tags/release-*' |
+            awk '!found && /refs\/tags\/release-[0-9]+\.[0-9]+\.[0-9]+(,|$)/ { print $1; found = 1 }')
+          range=HEAD
+          if [[ -n "$previous" ]]; then
+            range="$previous..HEAD"
+          fi
+
+          notes="$RUNNER_TEMP/release-notes.md"
+          git log --reverse --format='%s' "$range" |
+            awk 'NF && !/^release-[0-9]+\.[0-9]+\.[0-9]+$/ { print "- " $0 }' > "$notes"
+          if [[ ! -s "$notes" ]]; then
+            echo "No changes to list." > "$notes"
+          fi
+
+      - name: Create local release commit and tag
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # The initial release can already match the version in gradle.properties.
+          git commit --allow-empty -m "$TAG" -- gradle.properties
+          git tag -a "$TAG" -m "$TAG"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - uses: ./.github/actions/check
+
+      - name: Push release commit and tag, then publish ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip="build/distributions/changelist-behavior-$VERSION.zip"
+          unzip -tq "$zip"
+          gh auth setup-git
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$TAG"
+          gh release create "$TAG" "$zip" --verify-tag --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"

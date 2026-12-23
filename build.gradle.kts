@@ -87,6 +87,7 @@ intellijPlatformTesting.runIde.register("ideTest") {
         args(fixture.get().asFile.absolutePath)
         systemProperty("changelist.test.project", fixture.get().asFile.absolutePath)
         systemProperty("idea.is.internal", "false")
+        systemProperty("ide.experimental.ui.onboarding", "false")
         timeout = Duration.ofMinutes(5)
         val result = fixture.get().asFile.parentFile.resolve("passed")
         doLast {

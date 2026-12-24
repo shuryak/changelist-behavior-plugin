@@ -121,7 +121,7 @@ With `platformLocalPath`, Plugin Verifier checks the specified installation. To 
 </details>
 
 <details>
-<summary>Publishing a release</summary>
+<summary>Publishing a GitHub release</summary>
 
 Open **Actions → Release → Run workflow**, select `main` and enter a version such as `0.0.1`. Use three numeric components and a version at least as high as the one in `gradle.properties`. GitHub Actions needs permission to push to `main` and create release tags.
 
@@ -132,6 +132,35 @@ Release notes list commit subjects since the previous `release-X.Y.Z` tag on `ma
 Existing tags are never overwritten. If publication fails after the push, finish the release from the existing tag using the ZIP built from that commit.
 
 </details>
+
+## JetBrains Marketplace updates
+
+**Release** publishes the ZIP on GitHub and adds the version to the **Marketplace** dropdown. Submission to JetBrains is a separate manual action. After approval, the update becomes available on **Stable**.
+
+Open [Actions → Marketplace](https://github.com/shuryak/changelist-behavior-plugin/actions/workflows/marketplace.yml), click **Run workflow**, select `main` and choose a version. **Submit** is off by default.
+
+| Version | Submit | Result |
+| --- | --- | --- |
+| Refresh list | Off | Rebuild the dropdown without uploading. Reopen **Run workflow** after the run finishes. |
+| `X.Y.Z` | Off | Check the release ZIP, SHA-256 digest, plugin ID and version without uploading. |
+| `X.Y.Z` | On | Repeat the checks and submit that exact ZIP for review. |
+
+**Refresh list** stays available even when there are no new versions. The workflow checks published GitHub releases with a `release-X.Y.Z` tag reachable from `main` and a matching `changelist-behavior-X.Y.Z.zip`. It skips drafts, prereleases, the manually submitted `0.0.1`, versions returned by Marketplace and submissions recorded in successful Marketplace runs. GitHub run history helps cover pending reviews but is subject to retention. The workflow repeats these checks before submitting.
+
+The dropdown lives in [marketplace.yml](.github/workflows/marketplace.yml). After a release or a confirmed submission, Actions commits the updated choices to `main` only if they changed. These maintenance commits are excluded from release notes. If the list is stale, run **Refresh list** with **Submit** off.
+
+### Repository secrets
+
+Under **Settings → Secrets and variables → Actions**, add two repository secrets.
+
+| Secret | Purpose |
+| --- | --- |
+| `JETBRAINS_MARKETPLACE_TOKEN` | Read Marketplace versions and upload the selected update. |
+| `GH_MARKETPLACE_WORKFLOW_PAT` | Update the version dropdown. Use a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) scoped to this repository with **Contents** and **Workflows** set to **Read and write**. The owner must be allowed to commit directly to `main`. |
+
+If an upload fails or the response is unclear, check the update in Marketplace before starting a new manual run. Rerunning an upload is disabled to avoid sending it twice.
+
+Run the offline workflow tests with `python3 -B -m unittest discover -s .github/tests -v`. They use fake GitHub and Marketplace responses.
 
 ## AI disclosure
 

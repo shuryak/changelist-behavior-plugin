@@ -37,6 +37,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           fetch-depth: 0
           persist-credentials: false
 
@@ -77,7 +78,7 @@ jobs:
 
           notes="$RUNNER_TEMP/release-notes.md"
           git log --reverse --format='%s' "$range" |
-            awk 'NF && !/^release-[0-9]+\.[0-9]+\.[0-9]+$/ { print "- " $0 }' > "$notes"
+            awk 'NF && !/^release-[0-9]+\.[0-9]+\.[0-9]+$/ && $0 != "Update Marketplace versions [skip ci]" { print "- " $0 }' > "$notes"
           if [[ ! -s "$notes" ]]; then
             echo "No changes to list." > "$notes"
           fi
@@ -108,3 +109,10 @@ jobs:
           git push --atomic origin HEAD:refs/heads/main "refs/tags/$TAG"
           gh release create "$TAG" "$zip" --verify-tag --title "$TAG" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
+
+      - name: Add the published version to the Marketplace dropdown
+        # The release already exists. A failed update can be repaired with Refresh list.
+        continue-on-error: true
+        env:
+          GH_MARKETPLACE_WORKFLOW_PAT: ${{ secrets.GH_MARKETPLACE_WORKFLOW_PAT }}
+        run: python3 .github/scripts/marketplace_options.py add

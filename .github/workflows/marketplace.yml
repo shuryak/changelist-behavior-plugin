@@ -1,0 +1,61 @@
+name: Marketplace
+run-name: ${{ inputs.submit && format('Marketplace submit {0}', inputs.version) || format('Marketplace · {0}', inputs.version) }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version or refresh the available versions'
+        type: choice
+        required: true
+        default: 'Refresh list'
+        options:
+          - 'Refresh list'
+          # BEGIN marketplace versions
+          # END marketplace versions
+      submit:
+        description: 'Submit this version for review and publish to Stable after approval'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  marketplace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require main
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Run Marketplace from main."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: ${{ inputs.submit && 'Submit the verified release ZIP' || 'Check available releases without uploading' }}
+        id: marketplace
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JETBRAINS_MARKETPLACE_TOKEN: ${{ secrets.JETBRAINS_MARKETPLACE_TOKEN }}
+          VERSION: ${{ inputs.version }}
+          SUBMIT: ${{ inputs.submit }}
+        run: python3 .github/scripts/marketplace.py
+
+      - name: Update the version dropdown on main
+        if: inputs.version == 'Refresh list' || inputs.submit
+        # A confirmed upload must remain recorded as successful even if the dropdown cannot be saved.
+        continue-on-error: ${{ inputs.submit }}
+        env:
+          GH_MARKETPLACE_WORKFLOW_PAT: ${{ secrets.GH_MARKETPLACE_WORKFLOW_PAT }}
+          VERSIONS: ${{ steps.marketplace.outputs.versions }}
+        run: python3 .github/scripts/marketplace_options.py sync

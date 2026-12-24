@@ -12,6 +12,7 @@ on:
         options:
           - 'Refresh list'
           # BEGIN marketplace versions
+          - '0.1.0'
           # END marketplace versions
       submit:
         description: 'Submit this version for review and publish to Stable after approval'

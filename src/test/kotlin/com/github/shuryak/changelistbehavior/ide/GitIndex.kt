@@ -97,6 +97,18 @@ internal suspend fun Scenario.checkGitIndex() {
         return tree.findNodePathInTree(item ?: return null)
     }
 
+    // The index, the untracked-file cache and the Commit tree update independently.
+    suspend fun expectUntracked(untracked: Boolean, vararg files: VirtualFile) {
+        await("${files.map { it.name }} in ${if (untracked) "Unversioned Files" else "Changes"}") {
+            files.all { file ->
+                changes.isUnversioned(file) == untracked &&
+                    (changes.getChange(file) == null) == untracked &&
+                    tree.unversionedFiles.any { it.virtualFile == file } == untracked &&
+                    fileRow(file) != null
+            }
+        }
+    }
+
     fun folderRow(file: VirtualFile): TreePath? {
         val path = fileRow(file)?.parentPath ?: return null
         val directory = (path.lastPathComponent as? ChangesBrowserNode<*>)?.userObject as? FilePath
@@ -169,10 +181,10 @@ internal suspend fun Scenario.checkGitIndex() {
     apply("Unstage", target)
     val newFile = checkNotNull(caller.parent.parent.findChild("file[1].txt"))
     hover(newFile, "Stage").single().doClick(0)
-    await("added file in changelist") { changes.getChange(newFile) != null }
-    check(withContext(Dispatchers.IO) { git("diff", "--cached", "--name-only").trim() } == newFile.name)
+    expectIndex(listOf(newFile.name))
+    expectUntracked(false, newFile)
     apply("Unstage", newFile)
-    await("file is untracked again") { changes.isUnversioned(newFile) }
+    expectUntracked(true, newFile)
     val grouping = tree.groupingSupport
     val previous = grouping.groupingKeys.toSet()
     grouping.setGroupingKeys(listOf(ChangesGroupingSupport.DIRECTORY_GROUPING))
@@ -181,23 +193,21 @@ internal suspend fun Scenario.checkGitIndex() {
         val two = checkNotNull(caller.parent.findFileByRelativePath("sub/two.txt"))
         hover(one, "Stage", folder = true).single().doClick(0)
         expectIndex(listOf("src/one.txt", "src/sub/two.txt"))
-        await("nested files added") { changes.getChange(one) != null }
+        expectUntracked(false, one, two)
         hover(caller, "Stage", "Unstage", folder = true)
         tree.selectionPath = checkNotNull(fileRow(caller)).parentPath
         runToolbar("Unstage")
         expectIndex(emptyList())
-        await("new files untracked") { changes.isUnversioned(one) }
+        expectUntracked(true, one, two)
         hover(caller, "Stage", folder = true).single().doClick(0)
         expectIndex(listOf("src/Caller.java", "src/Target.java"))
         hover(caller, "Unstage", folder = true).single().doClick(0)
         expectIndex(emptyList())
 
         runFolderMenu(one, "Stage Folder", "src/one.txt", "src/sub/two.txt", unversioned = true)
-        await("both files in Changes") {
-            listOf(one, two).all { changes.getChange(it) != null && fileRow(it) != null }
-        }
+        expectUntracked(false, one, two)
         runFolderMenu(one, "Unstage Folder")
-        await("files untracked after Unstage Folder") { changes.isUnversioned(one) && changes.isUnversioned(two) }
+        expectUntracked(true, one, two)
 
         val other = changes.addChangeList("Separate task", null)
         try {

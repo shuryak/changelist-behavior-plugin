@@ -23,6 +23,7 @@ import com.intellij.openapi.wm.StatusBar
 import git4idea.commands.Git
 import git4idea.commands.GitCommand
 import git4idea.commands.GitLineHandler
+import git4idea.repo.GitRepositoryManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -190,14 +191,20 @@ internal class GitSelection(
             return Git.getInstance().runCommand(handler).getOutputOrThrow()
         }
 
+        // Dirty scopes refresh tracked changes. Git keeps a separate cache for untracked files.
+        val untracked = GitRepositoryManager.getInstance(project).getRepositoryForRootQuick(root)?.untrackedFilesHolder
         if (!stage) {
             // A path-limited reset also works before the first commit. Never touch the working tree.
             run(GitCommand.RESET, paths, "--quiet")
+            untracked?.markPossiblyUntracked(paths)
             return
         }
         // Git rejects an old path once a rename or deletion has already been staged.
         val deletions = removed.filter { run(GitCommand.LS_FILES, listOf(it), "--deleted").isNotEmpty() }
         val targets = files + deletions
-        if (targets.isNotEmpty()) run(GitCommand.ADD, targets, "--all")
+        if (targets.isNotEmpty()) {
+            run(GitCommand.ADD, targets, "--all")
+            untracked?.removeUntracked(targets)
+        }
     }
 }

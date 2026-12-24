@@ -134,6 +134,7 @@ internal class Scenario(val project: Project) {
         }
         findTree()
         manager.openFiles.forEach(manager::closeFile)
+        checkGitIndex()
         checkShowUsages()
         checkEditorTracking()
         checkDiffAndBack(preferDiff = true)

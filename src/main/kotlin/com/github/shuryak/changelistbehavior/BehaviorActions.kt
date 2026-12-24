@@ -24,7 +24,7 @@ internal const val BEHAVIOR_GROUP_ID = "ChangelistBehavior.Group"
 private const val FOLLOW_EDITOR = "com.github.shuryak.changelistbehavior.enabled"
 private const val PREFER_DIFF = "com.github.shuryak.changelistbehavior.preferDiff"
 
-private val Project.changelistsEnabled: Boolean
+internal val Project.changelistsEnabled: Boolean
     get() = !isDisposed && ChangeListManager.getInstance(this).areChangeListsEnabled()
 
 // Keep preferences intact when the project switches commit modes.

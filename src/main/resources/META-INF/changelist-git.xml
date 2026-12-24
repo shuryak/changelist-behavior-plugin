@@ -1,0 +1,21 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="com.github.shuryak.changelistbehavior.GitRowActivity"/>
+    </extensions>
+    <actions>
+        <group id="ChangelistBehavior.GitIndex">
+            <add-to-group group-id="ChangesViewPopupMenu" anchor="after" relative-to-action="ChangesView.Move"/>
+            <add-to-group group-id="ChangesViewToolbar" anchor="after" relative-to-action="Diff.ShowDiff"/>
+            <action id="ChangelistBehavior.Stage"
+                    class="com.github.shuryak.changelistbehavior.StageFileAction"
+                    icon="AllIcons.General.Add"
+                    text="Stage File"
+                    description="Add all changes in the selected files to the Git index, across all changelists"/>
+            <action id="ChangelistBehavior.Unstage"
+                    class="com.github.shuryak.changelistbehavior.UnstageFileAction"
+                    icon="AllIcons.General.Remove"
+                    text="Unstage File"
+                    description="Remove all changes in the selected files from the Git index and keep local edits"/>
+        </group>
+    </actions>
+</idea-plugin>

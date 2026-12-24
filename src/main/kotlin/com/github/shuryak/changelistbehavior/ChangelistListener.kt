@@ -72,7 +72,7 @@ internal fun Project.revealEditorFile(diffComponent: JComponent? = null) {
 }
 
 // Commit can also be a tab in Version Control. Never open a hidden tool window.
-private fun ToolWindowManager.visibleChanges(): ChangesListView? =
+internal fun ToolWindowManager.visibleChanges(): ChangesListView? =
     visibleChanges(ToolWindowId.COMMIT) ?: visibleChanges(ToolWindowId.VCS)
 
 private fun ToolWindowManager.visibleChanges(id: String): ChangesListView? {

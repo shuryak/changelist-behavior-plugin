@@ -5,7 +5,7 @@
 <h1 align="center">Changelist Behavior</h1>
 
 <p align="center">
-  Jump between local diffs and keep the Commit tree in sync with your editor in JetBrains IDEs.
+  Stage Git changes, navigate between diffs and follow the active file in the Commit tree of JetBrains IDEs.
 </p>
 
 <p align="center">
@@ -15,31 +15,51 @@
 
 <p align="center">
   <a href="#installation">Installation</a> ·
-  <a href="#options">Options</a> ·
+  <a href="#git-staging">Git staging</a> ·
+  <a href="#options">Navigation options</a> ·
+  <a href="#compatibility">Compatibility</a> ·
   <a href="#build-from-source">Build from source</a> ·
   <a href="#license">License</a>
 </p>
 
-In the `checkout.go` diff, use **Go to Declaration** on `shippingFee(total)`. With both options enabled, the plugin selects `shipping.go` in **Commit** and opens its diff at `shippingFee`. The new free-shipping rule is right below the declaration.
-
-![GoLand with shipping.go selected in Commit and its side-by-side diff open at shippingFee. The original checkout.go diff is still open in the adjacent tab.](docs/screenshots/declaration-in-diff.png)
-
-Use **Back** to return to the call in the original diff. The selection in **Commit** follows you back to `checkout.go`.
-
 ## Installation
 
-1. Download `changelist-behavior-<version>.zip` from **Releases** or [build it locally](#build-from-source). Leave the ZIP intact.
+1. Download `changelist-behavior-<version>.zip` from [Releases](https://github.com/shuryak/changelist-behavior-plugin/releases) or [build it locally](#build-from-source). Leave the ZIP intact.
 2. In **Settings → Plugins**, open the gear menu, choose **Install Plugin from Disk…** and select the ZIP.
-3. Open **Commit → ⋮ → Changelist Behavior** and enable either option or both.
+3. In a Git project, choose **Commit → ⋮ → Configure Local Changes → Changelists**.
 
-![GoLand Commit menu with Changelist Behavior below Configure Local Changes and both options enabled](docs/screenshots/changelist-behavior-menu.png)
+Git staging works immediately with the bundled **Git** plugin enabled. The two [navigation options](#options) are off by default. Switching to **Staging Area** hides the plugin’s staging controls and pauses its navigation features without changing your preferences.
 
-> [!TIP]
-> If the menu is disabled, choose **Commit → ⋮ → Configure Local Changes → Changelists**. Switching to **Staging Area** pauses both features and keeps your settings.
+## Git staging
+
+Hover over a file or folder in **Commit**. Click **+** at the right edge of the row to stage it or **−** to unstage it. A row with both staged and unstaged changes shows both buttons.
+
+<img src="docs/screenshots/git-staging.png" width="344" alt="GoLand Commit toolbar with plus and minus buttons. The selected checkout.go row shows plus and the hovered shipping.go row shows minus.">
+
+Here, `checkout.go` stays selected while the pointer is over `shipping.go`. Clicking **−** beside `shipping.go` unstages only that file. Clicking **+** on the toolbar stages `checkout.go`. The checkboxes control what the IDE commits.
+
+To act on several files or folders, highlight rows from the same Git repository and use the toolbar or right-click the selection. The context menu offers **Stage File** and **Unstage File** for a file, or **Stage Folder** and **Unstage Folder** for a folder. Under **Unversioned Files**, only staging is available.
+
+- **Stage** saves the affected files and adds their current contents to the Git index.
+- **Unstage** resets their index entries to `HEAD` and keeps local edits intact. Newly added files return to **Unversioned Files**.
+
+Use `git diff --cached` to review the Git index before committing from a terminal.
+
+### Folders and multiple changelists
+
+Folder actions include nested files, even when the folder is collapsed. If `src` appears more than once in the tree, each row has its own scope.
+
+- Click **+** on **Unversioned Files → src** to stage only the new files under `src`.
+- Click **+** on **Feature → src** to stage files listed in that changelist. Files listed only under **Bugfix → src** keep their current staging state.
+
+> [!IMPORTANT]
+> Both actions operate on **whole files**. If `shipping.go` has edits in both **Feature** and **Bugfix**, staging it from either list adds both sets of edits and replaces any partial staging. Unstaging removes all its changes from the index.
 
 ## Options
 
-Both options start **off** and are saved independently for each project.
+Open **Commit → ⋮ → Changelist Behavior** to enable either navigation option or both. The IDE saves each setting per project.
+
+![GoLand Commit menu with Changelist Behavior below Configure Local Changes and both options enabled](docs/screenshots/changelist-behavior-menu.png)
 
 ### Always Select Opened File
 
@@ -51,18 +71,24 @@ Use the IDE’s **Go to Declaration** action with your existing keymap. If the d
 
 If the file has no local changes, the reference is ambiguous, or a diff is unavailable, the IDE handles navigation as usual.
 
+For example, use **Go to Declaration** on `shippingFee(total)` in the `checkout.go` diff. With both options enabled, the plugin selects `shipping.go` in **Commit** and opens its diff at `shippingFee`. The new free-shipping rule is right below the declaration.
+
+![GoLand with shipping.go selected in Commit and its side-by-side diff open at shippingFee. The original checkout.go diff is still open in the adjacent tab.](docs/screenshots/declaration-in-diff.png)
+
+Use **Back** to return to the call in the original diff. The selection in **Commit** follows you back to `checkout.go`.
+
 ---
 
 **Show Usages** works with either option. Browsing results and previews keeps the popup open. Press **Enter** or double-click a result to navigate. The popup closes when the active editor changes or the caret moves in it.
 
 ## Compatibility
 
-The plugin targets IntelliJ Platform builds **`261.23567` through `262.*`** with the platform, language and VCS modules. It has no dependency on a particular programming language.
+The plugin targets JetBrains IDEs on IntelliJ Platform builds **`261.23567` through `262.*`** with the platform, language and VCS modules. Only the staging actions require the Git plugin. Navigation works independently of Git and has no language-specific dependencies.
 
 | IDE | Verified locally |
 | --- | --- |
-| GoLand 2026.1.1 | Unit tests and Plugin Verifier |
-| IntelliJ IDEA 2026.2.3 | Unit tests, Plugin Verifier and UI tests |
+| GoLand 2026.1.1 | Unit tests, Plugin Verifier and Git staging UI scenarios |
+| IntelliJ IDEA 2026.2.3 | Unit tests, Plugin Verifier and the full UI suite |
 
 Other JetBrains IDEs in this range may work. Build 263 is excluded because Plugin Verifier could not resolve the VCS dependencies.
 
@@ -83,10 +109,12 @@ The installable ZIP is in `build/distributions/`. Gradle downloads IntelliJ IDEA
 | --- | --- |
 | `./gradlew runIde` | Starts a sandbox IDE with the plugin installed. |
 | `./gradlew test` | Checks action registration, navigation, preview history and popup behavior. |
-| `./gradlew ideTest` | Opens a temporary Git project in IntelliJ IDEA and exercises the Commit menu, editor selection, diff navigation, Back and Show Usages. |
+| `./gradlew ideTest` | Exercises Git staging, the Commit menu, editor selection, diff navigation, Back and Show Usages in a sandbox IDE. |
 | `./gradlew verifyPlugin` | Checks binary compatibility and rejects experimental, internal and override-only API violations. |
 
-The UI suite uses the default IntelliJ IDEA SDK, Git, Python 3.9+ and a graphical desktop. Keep the test window in focus until it exits. The generated Java project and test plugin stay under `build/ideTest/`. CI runs the suite on a separate Xvfb display.
+The full UI suite needs IntelliJ IDEA with Java and Git support, Git, Python 3.9+ and a graphical desktop. If your Gradle properties point to GoLand, override them for this run with `./gradlew ideTest -PplatformLocalPath=/path/to/idea`. Keep the test window in focus until it exits. CI uses a separate Xvfb display.
+
+The tests create a disposable Git repository under `build/ideTest/fixture/`. They exercise the row buttons, toolbar and context menu, then check the index with `git diff --cached`. Cases include partially staged files, collapsed folders, nested untracked files and the same folder in two changelists.
 
 With `platformLocalPath`, Plugin Verifier checks the specified installation. To supply a local verifier CLI, pass `-PverifierCli=/path/to/verifier.jar`.
 
@@ -95,9 +123,9 @@ With `platformLocalPath`, Plugin Verifier checks the specified installation. To 
 <details>
 <summary>Publishing a release</summary>
 
-Open **Actions → Release → Run workflow**, select `main` and enter a version such as `0.0.1`. GitHub Actions needs permission to push to `main` and create release tags.
+Open **Actions → Release → Run workflow**, select `main` and enter a version such as `0.0.1`. Use three numeric components and a version at least as high as the one in `gradle.properties`. GitHub Actions needs permission to push to `main` and create release tags.
 
-The workflow sets the version in `gradle.properties`. After all checks pass, it pushes a commit and annotated tag named `release-0.0.1`, then publishes the GitHub release with the ZIP attached.
+Regular builds use the version in `gradle.properties`. The release workflow sets it to the requested version and creates a local commit and annotated tag, for example `release-0.0.1`. After all checks pass, it pushes both together and publishes the GitHub release with the ZIP attached.
 
 Release notes list commit subjects since the previous `release-X.Y.Z` tag on `main`, oldest first. The first release includes the full history. The workflow skips subjects that exactly match `release-X.Y.Z`.
 

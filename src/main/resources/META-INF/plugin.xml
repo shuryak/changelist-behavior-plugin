@@ -6,11 +6,14 @@
         Follow the active editor file in the Commit tree and jump to declarations
         in local diffs. Both options are available under <b>Changelist Behavior</b>
         in the Commit tool window and can be enabled independently for each project.
+        Hover over a file or folder in Commit to stage or unstage it. Use the toolbar or the
+        changelist context menu to stage or unstage multiple files.
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.lang</depends>
     <depends>com.intellij.modules.vcs</depends>
+    <depends optional="true" config-file="changelist-git.xml">Git4Idea</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <diff.DiffExtension implementation="com.github.shuryak.changelistbehavior.DiffReadyListener"/>

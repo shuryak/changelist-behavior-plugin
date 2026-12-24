@@ -25,6 +25,9 @@ dependencies {
         }
         bundledModule("intellij.platform.vcs.impl")
         bundledModule("intellij.platform.vcs.impl.shared")
+        bundledModule("intellij.platform.vcs.dvcs")
+        bundledModule("intellij.platform.vcs.dvcs.impl")
+        bundledPlugin("Git4Idea")
     }
 }
 

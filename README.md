@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="#compatibility"><img src="https://img.shields.io/badge/IntelliJ%20Platform-261%E2%80%93262-6454C0.svg" alt="IntelliJ Platform builds 261–262"></a>
+  <a href="#compatibility"><img src="https://img.shields.io/badge/IntelliJ%20Platform-261.22158%2B-6454C0.svg" alt="IntelliJ Platform build 261.22158 and later"></a>
   <a href="https://github.com/the-shop/mitnc/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-red.svg" alt="License: MITNC-1.0"></a>
 </p>
 
@@ -83,14 +83,19 @@ Use **Back** to return to the call in the original diff. The selection in **Comm
 
 ## Compatibility
 
-The plugin targets JetBrains IDEs on IntelliJ Platform builds **`261.23567` through `262.*`** with the platform, language and VCS modules. Only the staging actions require the Git plugin. Navigation works independently of Git and has no language-specific dependencies.
+The plugin requires IntelliJ Platform **2026.1 or later** (build `261.22158` or newer) with the platform, language and VCS modules. Only the staging actions require the Git plugin. Navigation works independently of Git and has no language-specific dependencies.
+
+The plugin declares no upper build limit. This allows installation on newer IDE builds, but future API changes can still affect compatibility.
 
 | IDE | Verified locally |
 | --- | --- |
+| IntelliJ IDEA 2026.1 OSS (Linux, `261.22158.277`) | Unit tests, Plugin Verifier and the full UI suite |
 | GoLand 2026.1.1 | Unit tests, Plugin Verifier and Git staging UI scenarios |
 | IntelliJ IDEA 2026.2.3 | Unit tests, Plugin Verifier and the full UI suite |
+| DataGrip 2026.3.1 | Unit tests and Plugin Verifier |
+| IntelliJ IDEA 2026.3.2 (Linux) | Unit tests, Plugin Verifier and the full UI suite with the plugin built on 261 |
 
-Other JetBrains IDEs in this range may work. Build 263 is excluded because Plugin Verifier could not resolve the VCS dependencies.
+CI runs Plugin Verifier against the target IntelliJ IDEA and GoLand versions from `gradle.properties`, IntelliJ IDEA 2026.2.3 and the latest stable IntelliJ IDEA on branch 263 or later.
 
 ## Build from source
 

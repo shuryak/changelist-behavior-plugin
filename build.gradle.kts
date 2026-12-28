@@ -1,5 +1,6 @@
 import java.time.Duration
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
+import org.jetbrains.intellij.platform.gradle.models.ProductRelease
 import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask.FailureLevel
 
 plugins {
@@ -23,6 +24,10 @@ dependencies {
         } else {
             intellijIdea(platformVersion)
         }
+        // Declare the VCS modules explicitly for SDKs both before and after the 263 split.
+        bundledModule("intellij.platform.vcs.core")
+        bundledModule("intellij.platform.vcs.shared")
+        bundledModule("intellij.platform.vcs")
         bundledModule("intellij.platform.vcs.impl")
         bundledModule("intellij.platform.vcs.impl.shared")
         bundledModule("intellij.platform.vcs.dvcs")
@@ -40,7 +45,7 @@ intellijPlatform {
         version = providers.gradleProperty("version")
         ideaVersion {
             sinceBuild = providers.gradleProperty("pluginSinceBuild")
-            untilBuild = providers.gradleProperty("pluginUntilBuild")
+            untilBuild = provider { null }
         }
     }
 
@@ -57,6 +62,10 @@ intellijPlatform {
             if (!platformLocalPath.isPresent) {
                 create(IntelliJPlatformType.GoLand, platformVersion)
                 create(IntelliJPlatformType.IntellijIdea, "2026.2.3")
+                latest {
+                    channels = listOf(ProductRelease.Channel.RELEASE)
+                    sinceBuild = "263"
+                }
             }
         }
     }

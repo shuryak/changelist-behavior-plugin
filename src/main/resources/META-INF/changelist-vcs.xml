@@ -1,0 +1,3 @@
+<idea-plugin>
+    <!-- The shared VCS registrations stay in plugin.xml for all supported builds. -->
+</idea-plugin>

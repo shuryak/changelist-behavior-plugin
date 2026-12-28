@@ -13,6 +13,8 @@
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.lang</depends>
     <depends>com.intellij.modules.vcs</depends>
+    <!-- Verifier needs the standalone VCS plugin ID on 263+. Older IDEs bundle VCS in the platform. -->
+    <depends optional="true" config-file="changelist-vcs.xml">com.intellij.platform.vcs</depends>
     <depends optional="true" config-file="changelist-git.xml">Git4Idea</depends>
 
     <extensions defaultExtensionNs="com.intellij">

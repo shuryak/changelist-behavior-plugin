@@ -9,6 +9,8 @@
 </p>
 
 <p align="center">
+  <a href="https://plugins.jetbrains.com/plugin/37705-changelist-behavior"><img src="https://img.shields.io/jetbrains/plugin/v/37705?label=JetBrains%20Marketplace&amp;logo=jetbrains&amp;logoColor=white" alt="Changelist Behavior version on JetBrains Marketplace"></a>
+  <a href="https://plugins.jetbrains.com/plugin/37705-changelist-behavior"><img src="https://img.shields.io/jetbrains/plugin/d/37705" alt="JetBrains Marketplace downloads"></a>
   <a href="#compatibility"><img src="https://img.shields.io/badge/IntelliJ%20Platform-261.22158%2B-6454C0.svg" alt="IntelliJ Platform build 261.22158 and later"></a>
   <a href="https://github.com/the-shop/mitnc/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-red.svg" alt="License: MITNC-1.0"></a>
 </p>
@@ -24,11 +26,18 @@
 
 ## Installation
 
-1. Download `changelist-behavior-<version>.zip` from [Releases](https://github.com/shuryak/changelist-behavior-plugin/releases) or [build it locally](#build-from-source). Leave the ZIP intact.
-2. In **Settings → Plugins**, open the gear menu, choose **Install Plugin from Disk…** and select the ZIP.
+1. In your IDE, open **Settings → Plugins → Marketplace**.
+2. Search for [Changelist Behavior](https://plugins.jetbrains.com/plugin/37705-changelist-behavior) and click **Install**.
 3. In a Git project, choose **Commit → ⋮ → Configure Local Changes → Changelists**.
 
 Git staging works immediately with the bundled **Git** plugin enabled. The two [navigation options](#options) are off by default. Switching to **Staging Area** hides the plugin’s staging controls and pauses its navigation features without changing your preferences.
+
+<details>
+<summary>Install from a ZIP file</summary>
+
+Download `changelist-behavior-<version>.zip` from [GitHub Releases](https://github.com/shuryak/changelist-behavior-plugin/releases) or [build it locally](#build-from-source). In **Settings → Plugins**, open the gear menu, choose **Install Plugin from Disk…** and select the ZIP without unpacking it.
+
+</details>
 
 ## Git staging
 
